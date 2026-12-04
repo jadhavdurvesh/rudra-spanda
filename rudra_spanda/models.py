@@ -8,6 +8,7 @@ class Measurement:
     status: str = "UNAVAILABLE"
     quality: str = "NOT_ASSESSED"
     method: str = ""
+    details: dict[str, Any] = field(default_factory=dict)
 
 @dataclass
 class PersonAssessment:
