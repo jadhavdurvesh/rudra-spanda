@@ -2,17 +2,16 @@
 const video=document.getElementById("camera"),start=document.getElementById("start"),stop=document.getElementById("stop"),status=document.getElementById("status");let stream=null,socket=null,timer=null,sending=false,canvas=document.createElement("canvas"),sent=0;
 function setStatus(t){status.textContent=t}
 async function startSession(){start.disabled=true;try{
- stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:20,max:20}},audio:false});
- video.srcObject=stream; await video.play();
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});
+ video.srcObject=stream;await video.play();
  socket=new WebSocket("wss://"+location.host+"/ws");socket.binaryType="arraybuffer";
- socket.onopen=()=>{stop.disabled=false;setStatus("Connected — streaming frames");timer=setInterval(sendFrame,66)};
+ socket.onopen=()=>{stop.disabled=false;setStatus("Connected — targeting up to 25 frames/sec");timer=setInterval(sendFrame,40)};
  socket.onmessage=e=>{if(e.data==="ACK")setStatus("Connected · sent "+sent+" frames")};
- socket.onerror=()=>setStatus("WebSocket connection error");
- socket.onclose=()=>stopSession(false);
+ socket.onerror=()=>setStatus("WebSocket connection error");socket.onclose=()=>stopSession(false);
  }catch(e){setStatus("Camera/connection error: "+e.message);start.disabled=false}}
 function sendFrame(){if(!socket||socket.readyState!==WebSocket.OPEN||sending||video.readyState<2||socket.bufferedAmount>400000)return;
  const sw=video.videoWidth,sh=video.videoHeight;if(!sw||!sh)return;sending=true;const scale=Math.min(1,960/sw,960/sh),w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));canvas.width=w;canvas.height=h;canvas.getContext("2d").drawImage(video,0,0,w,h);
- canvas.toBlob(blob=>{sending=false;if(blob&&socket&&socket.readyState===WebSocket.OPEN){socket.send(blob);sent++;if(sent%10===0)setStatus("Streaming · "+sent+" frames sent")}},"image/jpeg",.75)}
+ canvas.toBlob(blob=>{sending=false;if(blob&&socket&&socket.readyState===WebSocket.OPEN){socket.send(blob);sent++;if(sent%25===0)setStatus("Streaming · "+sent+" frames sent")}},"image/jpeg",.78)}
 function stopSession(closeSocket=true){if(timer)clearInterval(timer);timer=null;if(closeSocket&&socket)socket.close();socket=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;stop.disabled=true;start.disabled=false;setStatus("Stopped")}
 start.onclick=startSession;stop.onclick=()=>stopSession(true);
 </script></body></html>
