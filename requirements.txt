@@ -1,0 +1,6 @@
+numpy>=1.26,<3
+opencv-python>=4.9
+scipy>=1.12
+aiohttp>=3.9
+cryptography>=42
+mediapipe>=0.10.14
